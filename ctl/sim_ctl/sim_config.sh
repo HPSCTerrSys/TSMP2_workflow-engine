@@ -95,6 +95,7 @@ if [[ "${modelid}" == *icon* ]]; then
   icon_kinne_bgyear=${icon_kinne_bgyear:-1850}
   icon_mapfile_lbc=${icon_mapfile_lbc:-dict.latbc}
   fname_iconnml=${fname_iconnml:-NAMELIST_icon}
+  icon_nml_dir=${icon_nml_dir:-${nml_dir}/icon}
   icon_initmode=${icon_initmode:-7}
   fname_dwdFG=${fname_dwdFG:-dwdFG_R13B05_DOM01.nc}
   fname_ifs2icon=${fname_ifs2icon:-ifs2icon_R13B05_DOM01.nc}
@@ -128,11 +129,11 @@ if [[ "${modelid}" == *icon* ]]; then
   fi
 
 # copy namelist
-  cp ${nml_dir}/icon/${fname_iconnml} NAMELIST_icon
-  cp ${nml_dir}/icon/icon_master.namelist icon_master.namelist
-  [[ "$lreal" == "true" ]] && cp ${nml_dir}/icon/map_file.ic map_file.ic
-  [[ "$lreal" == "true" ]] && cp ${nml_dir}/icon/${icon_mapfile_lbc} ${icon_mapfile_lbc}
-  [[ "$lreal" == "true" ]] && cp ${nml_dir}/icon/map_file.fc map_file.fc
+  cp ${icon_nml_dir}/${fname_iconnml} NAMELIST_icon
+  cp ${icon_nml_dir}/icon_master.namelist icon_master.namelist
+  [[ "$lreal" == "true" ]] && cp ${icon_nml_dir}/map_file.ic map_file.ic
+  [[ "$lreal" == "true" ]] && cp ${icon_nml_dir}/${icon_mapfile_lbc} ${icon_mapfile_lbc}
+  [[ "$lreal" == "true" && -f ${icon_nml_dir}/map_file.fc ]] && cp ${icon_nml_dir}/map_file.fc map_file.fc
 
 # ICON NML
   sed -i "s/__simstart__/$(date -u -d "${inidate}" +%Y-%m-%dT%H:%M:%SZ)/" icon_master.namelist
