@@ -195,6 +195,17 @@ if [[ "${modelid}" == *clm* ]]; then
   fini_clm=${fini_clm:-${simrstm1_dir}/eclm/eCLM_${EXP_ID}.clm2.r.$(date -u -d "${startdate}" +%Y-%m-%d)-$(printf "%05d" $(( $(date -d "${startdate}" +%s) % 86400 ))).nc}
   clm_frc_dir=${clm_frc_dir:-${frc_dir}/eclm/forcing/}
 
+  if [[ "${fini_clm}" != " " && ! -f "${fini_clm}" ]]; then
+    if [[ "$(date -u -d "${startdate}" +%s)" -eq "$(date -u -d "${inidate}" +%s)" ]]; then
+      echo "WARNING: eCLM restart not found: ${fini_clm}"
+      echo "         set cold start (finidat = ' ')"
+      fini_clm=" "
+    else
+      echo "ERROR: eCLM restart not found: ${fini_clm}"
+      exit 1
+    fi
+  fi
+
 # calculation for automated adjustment of clm forcing
 #  forcedate=$(date '+%s' -d "${datep1} + 1 month - 1 day")
   forcedate=$(date '+%s' -d "${datep1} + 1 month - 2 day")
@@ -273,12 +284,25 @@ if [[ "${modelid}" == *parflow* ]]; then
   pfloutmfilt=${pfloutmfilt:-1}
   pfltsfilerst=${pfltsfilerst:-0}
   pfllevaptrans=${pfllevaptrans:-false}
+  pfl_icpatch=${pfl_icpatch:--5.0}
+
+  pfl_coldstart=false
+  if [[ ! -f "${fini_pfl}" ]]; then
+    if [[ "$(date -u -d "${startdate}" +%s)" -eq "$(date -u -d "${inidate}" +%s)" ]]; then
+      echo "WARNING: ParFlow restart not found: ${fini_pfl}"
+      echo "         set cold start from HydroStaticPatch, water table ${pfl_icpatch} m below surface"
+      pfl_coldstart=true
+    else
+      echo "ERROR: ParFlow restart not found: ${fini_pfl}"
+      exit 1
+    fi
+  fi
 
 # copy namelist
   [[ "$lreal" == "true" ]] && cp ${nml_dir}/parflow/ascii2pfb_slopes.tcl ascii2pfb_slopes.tcl
   [[ "$lreal" == "true" ]] && cp ${nml_dir}/parflow/ascii2pfb_SoilInd.tcl ascii2pfb_SoilInd.tcl
   cp ${nml_dir}/parflow/coup_oas.tcl coup_oas.tcl
-  ln -s ${fini_pfl} .
+  [[ "${pfl_coldstart}" == "false" ]] && ln -sf ${fini_pfl} .
 
 # copy sa and pfsol files
   [[ "$lreal" == "true" ]] && cp ${geo_dir}/parflow/static/*sa .
@@ -306,7 +330,13 @@ if [[ "${modelid}" == *parflow* ]]; then
   sed -i "s/__dt_pfl_bldsva__/$parflow_tsp/" coup_oas.tcl
   sed -i "s/__dump_pfl_interval__/$pfloutfrq/" coup_oas.tcl
   sed -i "s/__pfl_casename__/$EXP_ID/" coup_oas.tcl
-  sed -i "s#__inifile__#$(basename "$fini_pfl")#" coup_oas.tcl
+  if [[ "${pfl_coldstart}" == "false" ]]; then
+    sed -i "s#__inifile__#$(basename "$fini_pfl")#" coup_oas.tcl
+  else
+    sed -i "s#^pfset ICPressure.Type .*#pfset ICPressure.Type                    HydroStaticPatch#" coup_oas.tcl
+    sed -i "s#^pfset Geom.domain.ICPressure.FileName.*#pfset Geom.domain.ICPressure.Value       ${pfl_icpatch}#" coup_oas.tcl
+    sed -i "/^pfset Geom.domain.ICPressure.TimeStep/d" coup_oas.tcl
+  fi
   sed -i "s/__pfltsfilerst__/${pfltsfilerst}/" coup_oas.tcl
   sed -i "s/__pfloutmfilt__/${pfloutmfilt}/" coup_oas.tcl
   sed -i "s/__pfl_expid__/$EXP_ID/" ${mpmd_mapping_file}
