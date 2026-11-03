@@ -301,6 +301,7 @@ if [[ "${modelid}" == *parflow* ]]; then
 # copy namelist
   [[ "$lreal" == "true" ]] && cp ${nml_dir}/parflow/ascii2pfb_slopes.tcl ascii2pfb_slopes.tcl
   [[ "$lreal" == "true" ]] && cp ${nml_dir}/parflow/ascii2pfb_SoilInd.tcl ascii2pfb_SoilInd.tcl
+  [[ "$lreal" == "true" && -f ${nml_dir}/parflow/ascii2pfb_Porosity.tcl ]] && cp ${nml_dir}/parflow/ascii2pfb_Porosity.tcl ascii2pfb_Porosity.tcl
   cp ${nml_dir}/parflow/coup_oas.tcl coup_oas.tcl
   [[ "${pfl_coldstart}" == "false" ]] && ln -sf ${fini_pfl} .
 
@@ -320,6 +321,8 @@ if [[ "${modelid}" == *parflow* ]]; then
   [[ "$lreal" == "true" ]] && sed -i "s/__nprocy_pfl_bldsva__/$pfl_procY/" ascii2pfb_slopes.tcl
   [[ "$lreal" == "true" ]] && sed -i "s/__nprocx_pfl_bldsva__/$pfl_procX/" ascii2pfb_SoilInd.tcl
   [[ "$lreal" == "true" ]] && sed -i "s/__nprocy_pfl_bldsva__/$pfl_procY/" ascii2pfb_SoilInd.tcl
+  [[ -f ascii2pfb_Porosity.tcl ]] && sed -i "s/__nprocx_pfl_bldsva__/$pfl_procX/" ascii2pfb_Porosity.tcl
+  [[ -f ascii2pfb_Porosity.tcl ]] && sed -i "s/__nprocy_pfl_bldsva__/$pfl_procY/" ascii2pfb_Porosity.tcl
   sed -i "s/__nprocx_pfl_bldsva__/$pfl_procX/" coup_oas.tcl
   sed -i "s/__nprocy_pfl_bldsva__/$pfl_procY/" coup_oas.tcl
   sed -i "s/__ngpflx_bldsva__/$pfl_ngx/" coup_oas.tcl
@@ -345,6 +348,7 @@ if [[ "${modelid}" == *parflow* ]]; then
   export PARFLOW_DIR=${tsmp2_install_dir}
   [[ "$lreal" == "true" ]] && tclsh ascii2pfb_slopes.tcl
   [[ "$lreal" == "true" ]] && tclsh ascii2pfb_SoilInd.tcl
+  [[ -f ascii2pfb_Porosity.tcl ]] && tclsh ascii2pfb_Porosity.tcl
 
 fi # if modelid == parflow
 
