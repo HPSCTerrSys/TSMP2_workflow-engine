@@ -130,6 +130,8 @@ dateymd=$(date -u -d "${startdate}" +%Y%m%d)
 dateshort=$(date -u -d "${startdate}" +%Y%m%d%H%M%S)
 
 # general control settings
+ctl_conf_vars="jobname_pre jobname_sim jobname_pos jobname_vis sim_dir pre_dir"
+unset ${ctl_conf_vars}
 parse_config_file ${conf_file} "ctl_config_general"
 jobname_pre=${jobname_pre:-"${expid}_${caseid}pre_${dateymd}"}
 jobname_sim=${jobname_sim:-"${expid}_${caseid}sim_${dateymd}"}
