@@ -25,7 +25,8 @@ for yyyymm in "${listfrcfile[@]}"; do
 
    # extract data from ERA5 meteocloud
    run_serial_step ${lsmforcgensrc_dir}/extract_ERA5_meteocloud.sh iyear=$year imonth=$month \
-        outdir=${pre_dir}/${yyyymm} #quiet=y
+        outdir=${pre_dir}/${yyyymm} \
+        || { echo "ERROR: extract_ERA5_meteocloud.sh failed for ${yyyymm}"; exit 1; } #quiet=y
 
 #  # needs to be done in advance
 #   # download from CDSAPI needs
@@ -36,7 +37,8 @@ for yyyymm in "${listfrcfile[@]}"; do
 
    # preparation script
    run_serial_step ${lsmforcgensrc_dir}/prepare_ERA5_input.sh pathdata=${pre_dir}/${yyyymm} \
-	                  iyear=$year imonth=$month wrkdir=${yyyymm}
+	                  iyear=$year imonth=$month wrkdir=${yyyymm} \
+	                  || { echo "ERROR: prepare_ERA5_input.sh failed for ${yyyymm}"; exit 1; }
 
 done
 unset yyyymm year month
