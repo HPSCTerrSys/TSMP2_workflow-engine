@@ -79,7 +79,7 @@ if [[ "${modelid}" == *icon* ]]; then
   # set defaults
   geo_dir_icon=${geo_dir_icon:-${geo_dir}/icon/static}
   icon_latbc_dir=${icon_latbc_dir:-${frc_dir}/icon/latbc/$(date -u -d "${startdate}" +%Y%m)}
-  icon_restartdt=${icon_restartdt:-${simlensec}}
+  icon_restartdt=${icon_restartdt:-PT${simlensec}S}
   nproma=${nproma:-12}
   icon_numioprocs=${icon_numioprocs:-1}
   icon_numrstprocs=${icon_numrstprocs:-0}
