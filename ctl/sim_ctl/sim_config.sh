@@ -79,6 +79,7 @@ if [[ "${modelid}" == *icon* ]]; then
   # set defaults
   geo_dir_icon=${geo_dir_icon:-${geo_dir}/icon/static}
   icon_latbc_dir=${icon_latbc_dir:-${frc_dir}/icon/latbc/$(date -u -d "${startdate}" +%Y%m)}
+  icon_rad_dir=${icon_rad_dir:-${frc_dir}/icon/radiation}
   icon_restartdt=${icon_restartdt:-PT${simlensec}S}
   nproma=${nproma:-12}
   icon_numioprocs=${icon_numioprocs:-1}
@@ -88,9 +89,9 @@ if [[ "${modelid}" == *icon* ]]; then
   fname_iconghgforc=${fname_iconghgforc:-bc_greenhouse_rcp45_1765-2500.nc}
   fname_iconkinne=${fname_iconkinne:-aerosoldata/EURO_R13B05_aeropt_kinne}
   fname_iconsplumes=${fname_iconsplumes:-aerosoldata/MACv2.0-SP-merged-historical-and-SSP3-70_v1.nc}
-  fname_iconvolc=${fname_iconvolc:-aerosoldata/bc_aeropt_cmip6_volc_lw_b16_sw_b14}
-  fname_iconozone=${fname_iconozone:-bc_data/bc_ozone_ssp370}
-  fname_iconsolar=${fname_iconsolar:-swflux_14band_cmip6_1850-2299-v3.2.nc}
+  fname_iconvolc=${fname_iconvolc:-bc_aeropt_cmip6_volc_lw_b16_sw_b14}
+  fname_iconozone=${fname_iconozone:-bc_ozone_ssp370}
+  fname_iconsolar=${fname_iconsolar:-solardata/swflux_14band_cmip6_1850-2299-v3.2.nc}
   icon_kinne_bgyear=${icon_kinne_bgyear:-1850}
   icon_mapfile_lbc=${icon_mapfile_lbc:-dict.latbc}
   fname_iconnml=${fname_iconnml:-NAMELIST_icon}
@@ -168,8 +169,8 @@ if [[ "${modelid}" == *icon* ]]; then
   ln -sf ${geo_dir_icon}/${fname_iconsplumes} MACv2.0-SP_v1.nc
   ln -sf ${geo_dir_icon}/${fname_iconsolar} bc_solar_irradiance_sw_b14.nc
   for yr in $(seq $(date -u -d "${startdate} -1 month" +%Y) $(date -u -d "${datep1}" +%Y)); do
-    ln -sf ${geo_dir_icon}/${fname_iconvolc}_${yr}.nc bc_aeropt_cmip6_volc_lw_b16_sw_b14_${yr}.nc
-    ln -sf ${geo_dir_icon}/${fname_iconozone}_${yr}.nc bc_ozone_${yr}.nc
+    ln -sf ${icon_rad_dir}/${fname_iconvolc}_${yr}.nc bc_aeropt_cmip6_volc_lw_b16_sw_b14_${yr}.nc
+    ln -sf ${icon_rad_dir}/${fname_iconozone}_${yr}.nc bc_ozone_${yr}.nc
   done
 
 fi # if modelid == ICON

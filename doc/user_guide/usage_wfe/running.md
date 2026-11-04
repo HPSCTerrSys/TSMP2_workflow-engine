@@ -285,13 +285,63 @@ Filename for ICON domain grid file (e.g., `europe011_DOM01.nc`).
 ##### fname_iconextpar
 
 Filename for ICON external parameters including tiles (e.g.,
-`external_parameter_icon_europe011_DOM01_tiles.nc`).
+`external_parameter_icon_europe011_DOM01_tiles_MERIT_cdnc2_HWSD2.0-SOILTYP_9_5_GLlake.nc`).
+Must contain `cdnc` for `icpl_aero_gscp = 3` and `lscale_cdnc = .true.`.
 
 ##### fname_iconghgforc
 
 Filename for greenhouse gas forcing data (e.g.,
 `bc_greenhouse_rcp45_1765-2500.nc`). Used for climate scenario
 simulations.
+
+##### icon_latbc_dir
+
+Directory with lateral boundary data and, for `sstice_mode = 6`, the
+SST and sea ice files `LOWBC_<year>_<month>.nc`. Default:
+`${frc_dir}/icon/latbc/<YYYYMM>`.
+
+##### icon_rad_dir
+
+Directory with the year-dependent radiation input (volcanic aerosol and
+ozone). Default: `${frc_dir}/icon/radiation`.
+
+##### icon_restartdt
+
+Restart interval of ICON as ISO 8601 duration (e.g., `P01M`). Default:
+`PT<simulation length in seconds>S`.
+
+##### fname_iconkinne
+
+Prefix of the Kinne aerosol climatology in `geo_dir_icon` for
+`irad_aero = 18`; `_lw_b16_coa.nc`, `_sw_b14_coa.nc` and
+`_sw_b14_fin_<icon_kinne_bgyear>.nc` are appended. Default:
+`aerosoldata/EURO_R13B05_aeropt_kinne`.
+
+##### icon_kinne_bgyear
+
+Year of the Kinne fine-mode background aerosol. Default: `1850`.
+
+##### fname_iconsplumes
+
+Filename of the MACv2-SP simple plumes in `geo_dir_icon` for
+`irad_aero = 18`. Default:
+`aerosoldata/MACv2.0-SP-merged-historical-and-SSP3-70_v1.nc`.
+
+##### fname_iconvolc
+
+Prefix of the CMIP6 volcanic aerosol in `icon_rad_dir` for
+`irad_aero = 18`; `_<year>.nc` is appended. Default:
+`bc_aeropt_cmip6_volc_lw_b16_sw_b14`.
+
+##### fname_iconozone
+
+Prefix of the transient ozone in `icon_rad_dir` for `irad_o3 = 5`;
+`_<year>.nc` is appended. Default: `bc_ozone_ssp370`.
+
+##### fname_iconsolar
+
+Filename of the solar irradiance in `geo_dir_icon` for `isolrad = 2`.
+Default: `solardata/swflux_14band_cmip6_1850-2299-v3.2.nc`.
 
 #### [sim_config_clm]
 
