@@ -39,7 +39,7 @@ export TSMP2_WFE=$(realpath simexp_real_CORDEX-EUR-12-iic_icon-eclm-parflow)
 ```
 
 Next, download the namelists and static fields:
-
+> :notepad_spiral: **NOTE**: The static fields are about 14 GB (Git LFS). This takes about 3 minutes.
 ```bash
 cd $TSMP2_WFE
 git submodule init
@@ -47,7 +47,7 @@ git submodule update --init
 ```
 
 Download the initial and forcing data for the simulation date:
-> :notepad_spiral: **NOTE**: This takes about 5minutes.
+> :notepad_spiral: **NOTE**: The initial and forcing data are about 35 GB. This takes about 10 minutes.
 ```bash
 cd $TSMP2_WFE/dta
 wget -x -l 8 -nH --cut-dirs=4 -e robots=off --recursive --no-parent --reject="index.html*" https://datapub.fz-juelich.de/slts/tsmp_testcases/data/tsmp2_eur12-iic_wfe_iniforc/
@@ -74,21 +74,17 @@ export TSMP2_DIR=/PATH/TO/TSMP2
 ```
 
 Otherwise, you need to build the TSMP2 model binaries by doing
-
+> :notepad_spiral: **NOTE**: The build takes about 15 minutes.
 ```bash
-cd ${wfe_dir}/src/TSMP2
+cd $TSMP2_WFE/src/TSMP2
 ./build_tsmp2.sh icon eclm parflow
 ```
 
 ## 3. Running the simulation
 
-First, we are going to set the path to the shared `TSMP2` folder that contains the prebuilt binaries:
+If you are using prebuilt binaries, ensure that `TSMP2_DIR` is set (see 2.2). If you have built TSMP2 in `$TSMP2_WFE/src/TSMP2`, leave `TSMP2_DIR` unset.
 
-```bash
-export TSMP2_DIR=/PATH/TO/TSMP2
-```
-
-Then initiate the experiment by running:
+Initiate the experiment by running:
 
 ```bash
 cd $TSMP2_WFE/ctl
@@ -121,7 +117,7 @@ less +F $TSMP2_WFE/ctl/logs/*_<Job ID>.out
 
 > :notepad_spiral: **NOTE**: the model log of ICON is written into `*.err`, while the model output of ParFlow and eCLM is written into `*.out`
 
-The end of the simulation will be marked by the printing of timing outputs from each component model. The simulation will take about 25 minutes to finish.
+The end of the simulation will be marked by the printing of timing outputs from each component model. The simulation will take about 10 minutes to finish.
 
 When the simulation is finished, the logs, model output, model namelist, model binaries can be found in the simulation results (`simres`) directory:
 ```bash
