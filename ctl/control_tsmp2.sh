@@ -237,8 +237,16 @@ jobposstring="${jobgenstring} $(sched_step_opts "${jobname_pos}" "${pos_wallcloc
               $(sched_dependency_opt "${dependencystring}")"
 
 # Submit to pos.job
-submit_pos=$(sched_submit "${jobname_pos}" "${jobposstring}" "${ctl_dir}/pos_ctl/pos.job")
-echo $submit_pos" for postprocessing"
+if (! ${debugmode}) ; then
+  submit_pos=$(sched_submit "${jobname_pos}" "${jobposstring}" "${ctl_dir}/pos_ctl/pos.job")
+  echo $submit_pos" for postprocessing"
+else
+  # Set lpos run & cleanup to false and source pos.job
+  lpos[1]=false
+  lpos[2]=false
+  lposstr="${lpos[@]}"
+  source ${ctl_dir}/pos_ctl/pos.job
+fi
 
 # get jobid
 pos_id=$(sched_parse_jobid "$submit_pos")
@@ -264,8 +272,16 @@ jobvisstring="${jobgenstring} $(sched_step_opts "${jobname_vis}" "${vis_wallcloc
               $(sched_dependency_opt "${dependencystring}")"
 
 # Submit to vis.job
-submit_vis=$(sched_submit "${jobname_vis}" "${jobvisstring}" "${ctl_dir}/vis_ctl/vis.job")
-echo $submit_vis" for visualization"
+if (! ${debugmode}) ; then
+  submit_vis=$(sched_submit "${jobname_vis}" "${jobvisstring}" "${ctl_dir}/vis_ctl/vis.job")
+  echo $submit_vis" for visualization"
+else
+  # Set lvis run & cleanup to false and source vis.job
+  lvis[1]=false
+  lvis[2]=false
+  lvisstr="${lvis[@]}"
+  source ${ctl_dir}/vis_ctl/vis.job
+fi
 
 # get jobid
 vis_id=$(sched_parse_jobid "$submit_vis")

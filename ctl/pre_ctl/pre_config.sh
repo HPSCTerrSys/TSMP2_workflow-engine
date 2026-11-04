@@ -69,6 +69,8 @@ echo "modelid=${modelid}" >> pre.job
 echo "lsmforcgensrc_dir=${lsmforcgensrc_dir}" >> pre.job
 echo "cdsapi_dtadir=${cdsapi_dtadir}" >> pre.job
 echo "listfrcfile=(${listfrcfile[*]})" >> pre.job
+echo "scheduler=${scheduler}" >> pre.job
+echo "source ${ctl_dir}/utils_tsmp2.sh" >> pre.job
 
 # cat pre run script into submission script
 cat ${ctl_dir}/pre_ctl/pre_run.sh | tail -n +2 >> pre.job # start from line 2

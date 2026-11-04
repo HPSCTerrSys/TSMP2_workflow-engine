@@ -65,4 +65,4 @@ fi # cleanup
 timeend=$(date +%s)
 logging_job_status "vis"
 
-exit 0
+return 0 2>/dev/null || exit 0

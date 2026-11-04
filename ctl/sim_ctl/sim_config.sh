@@ -397,6 +397,8 @@ echo "" >> tsmp2.job
 echo "modelid=${modelid}" >> tsmp2.job
 echo "mpmd_mapping_file=${mpmd_mapping_file}" >> tsmp2.job
 echo "mpmd_run_cmd=\"${mpmd_run_cmd}\"" >> tsmp2.job
+echo "scheduler=${scheduler}" >> tsmp2.job
+echo "source ${ctl_dir}/utils_tsmp2.sh" >> tsmp2.job
 
 # cat sim run script into submission script
 cat ${ctl_dir}/sim_ctl/sim_run.sh | tail -n +2 >> tsmp2.job # start from line 2
