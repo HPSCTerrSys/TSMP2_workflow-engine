@@ -86,7 +86,7 @@ if [[ "${modelid}" == *icon* ]]; then
   icon_numrstprocs=${icon_numrstprocs:-0}
   icon_numprefetchproc=${icon_numprefetchproc:-1}
   domainfile_icon=${domainfile_icon:-europe011_DOM01.nc}
-  fname_iconghgforc=${fname_iconghgforc:-bc_greenhouse_rcp45_1765-2500.nc}
+  fname_iconghgforc=${fname_iconghgforc:-ghgdata/greenhouse_ssp370.nc}
   fname_iconkinne=${fname_iconkinne:-aerosoldata/EURO_R13B05_aeropt_kinne}
   fname_iconsplumes=${fname_iconsplumes:-aerosoldata/MACv2.0-SP-merged-historical-and-SSP3-70_v1.nc}
   fname_iconvolc=${fname_iconvolc:-bc_aeropt_cmip6_volc_lw_b16_sw_b14}

@@ -290,9 +290,9 @@ Must contain `cdnc` for `icpl_aero_gscp = 3` and `lscale_cdnc = .true.`.
 
 ##### fname_iconghgforc
 
-Filename for greenhouse gas forcing data (e.g.,
-`bc_greenhouse_rcp45_1765-2500.nc`). Used for climate scenario
-simulations.
+Filename for greenhouse gas forcing data in `geo_dir_icon` (e.g.,
+`ghgdata/greenhouse_ssp370.nc`, CMIP6 historical + SSP3-7.0). Used for
+climate scenario simulations.
 
 ##### icon_latbc_dir
 
