@@ -170,6 +170,7 @@ if [[ "${modelid}" == *icon* ]]; then
   ln -sf ${geo_dir_icon}/${fname_iconsolar} bc_solar_irradiance_sw_b14.nc
   for yr in $(seq $(date -u -d "${startdate} -1 month" +%Y) $(date -u -d "${datep1}" +%Y)); do
     ln -sf ${icon_rad_dir}/${fname_iconvolc}_${yr}.nc bc_aeropt_cmip6_volc_lw_b16_sw_b14_${yr}.nc
+    ln -sf ${icon_rad_dir}/${fname_iconvolc}_${yr}.nc bc_aeropt_volc_lw_b16_sw_b14_${yr}.nc
     ln -sf ${icon_rad_dir}/${fname_iconozone}_${yr}.nc bc_ozone_${yr}.nc
   done
 
