@@ -235,12 +235,21 @@ if [[ "${modelid}" == *clm* ]]; then
   sed -i "s/__simstart__/$(date -u -d "${startdate}" +%Y%m%d)/" drv_in
   sed -i "s/__simend__/$(date -u -d "${datep1}" +%Y%m%d)/" drv_in
   sed -i "s/__simendsec__/$(($simlensec % 86400))/" drv_in
+  clm_endtod=$(( $(date -u -d "${datep1}" +%s) % 86400 ))
+  sed -i "s/^\( *stop_tod *=\).*/\1 ${clm_endtod}/" drv_in
+  sed -i "s/^\( *start_tod *=\).*/\1 $(( $(date -u -d "${startdate}" +%s) % 86400 ))/" drv_in
+  [[ ${clm_endtod} -ne 0 ]] && sed -i 's/^\( *restart_option *=\).*/\1 "end"/' drv_in
   sed -i "s/__simrestart__/$(date -u -d "${datep1}" +%Y%m%d)/" drv_in
   sed -i "s/__clm_casename__/eCLM_${EXP_ID}/" drv_in
   sed -i "s/__clm_tsp__/$clm_tsp/" lnd_in
   sed -i "s/\( hist_nhtfrq =\).*/\1 $clmoutfrq/" lnd_in
   sed -i "s/\( hist_mfilt =\).*/\1 $clmoutmfilt/" lnd_in
   sed -i "s#__fini_clm__#$fini_clm#" lnd_in
+  if [[ "${clm_use_init_interp:-false}" == "true" ]]; then
+    sed -i "/^ *finidat *=/a\ use_init_interp = .true." lnd_in
+    grep -q "^&clm_initinterp_inparm" lnd_in || printf "&clm_initinterp_inparm\n/\n" >> lnd_in
+    sed -i "/^&clm_initinterp_inparm/a\ init_interp_method = 'general'\n init_interp_fill_missing_with_natveg = .true." lnd_in
+  fi
   sed -i "s#__geo_dir_clm__#$geo_dir_clm#" lnd_in
   sed -i "s#__domainfile_clm__#$domainfile_clm#" lnd_in
   sed -i "s#__surffile_clm__#$surffile_clm#" lnd_in
