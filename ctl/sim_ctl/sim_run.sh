@@ -32,6 +32,9 @@ for comp in ${comps[*]}; do
   sed -i "s#logfile.*#logfile = \"$LOGFILE\"#" ${comp}_modelio.nml
 done
 
+# eCLM init_interp opens finidat_interp_dest.nc for writing on all PIO tasks, the HDF5 file lock lets all but one fail
+[[ "${clm_use_init_interp}" == "true" ]] && export HDF5_USE_FILE_LOCKING=FALSE
+
 fi # eclm
 
 if [[ "${modelid}" == *parflow* ]]; then

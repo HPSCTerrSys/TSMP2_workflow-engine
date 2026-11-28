@@ -408,6 +408,7 @@ echo "$(sched_directive_prefix) ${jobsimstring//[$'\t\r\n']}" >> tsmp2.job
 # add modelid and MPMD run settings, which are needed
 echo "" >> tsmp2.job
 echo "modelid=${modelid}" >> tsmp2.job
+echo "clm_use_init_interp=${clm_use_init_interp:-false}" >> tsmp2.job
 echo "mpmd_mapping_file=${mpmd_mapping_file}" >> tsmp2.job
 echo "mpmd_run_cmd=\"${mpmd_run_cmd}\"" >> tsmp2.job
 echo "scheduler=${scheduler}" >> tsmp2.job
