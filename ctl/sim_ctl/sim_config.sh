@@ -286,6 +286,8 @@ if [[ "${modelid}" == *parflow* ]]; then
   pfltsfilerst=${pfltsfilerst:-0}
   pfllevaptrans=${pfllevaptrans:-false}
   pfl_icpatch=${pfl_icpatch:--5.0}
+  pfl_nml_dir=${pfl_nml_dir:-${nml_dir}/parflow}
+  geo_dir_pfl=${geo_dir_pfl:-${geo_dir}/parflow/static}
 
   pfl_coldstart=false
   if [[ ! -f "${fini_pfl}" ]]; then
@@ -300,15 +302,15 @@ if [[ "${modelid}" == *parflow* ]]; then
   fi
 
 # copy namelist
-  [[ "$lreal" == "true" ]] && cp ${nml_dir}/parflow/ascii2pfb_slopes.tcl ascii2pfb_slopes.tcl
-  [[ "$lreal" == "true" ]] && cp ${nml_dir}/parflow/ascii2pfb_SoilInd.tcl ascii2pfb_SoilInd.tcl
-  [[ "$lreal" == "true" && -f ${nml_dir}/parflow/ascii2pfb_Porosity.tcl ]] && cp ${nml_dir}/parflow/ascii2pfb_Porosity.tcl ascii2pfb_Porosity.tcl
-  cp ${nml_dir}/parflow/coup_oas.tcl coup_oas.tcl
+  [[ "$lreal" == "true" ]] && cp ${pfl_nml_dir}/ascii2pfb_slopes.tcl ascii2pfb_slopes.tcl
+  [[ "$lreal" == "true" ]] && cp ${pfl_nml_dir}/ascii2pfb_SoilInd.tcl ascii2pfb_SoilInd.tcl
+  [[ "$lreal" == "true" && -f ${pfl_nml_dir}/ascii2pfb_Porosity.tcl ]] && cp ${pfl_nml_dir}/ascii2pfb_Porosity.tcl ascii2pfb_Porosity.tcl
+  cp ${pfl_nml_dir}/coup_oas.tcl coup_oas.tcl
   [[ "${pfl_coldstart}" == "false" ]] && ln -sf ${fini_pfl} .
 
 # copy sa and pfsol files
-  [[ "$lreal" == "true" ]] && cp ${geo_dir}/parflow/static/*sa .
-  [[ "$lreal" == "true" ]] && cp ${geo_dir}/parflow/static/${pfl_mask} ${pfl_mask}
+  [[ "$lreal" == "true" ]] && cp ${geo_dir_pfl}/*sa .
+  [[ "$lreal" == "true" ]] && cp ${geo_dir_pfl}/${pfl_mask} ${pfl_mask}
 
 # copy evaptrans file
   if [[ "${run_oasis}" == "false" ]] && [[ "${pfllevaptrans}" == "true" ]]; then
@@ -382,6 +384,8 @@ if [[ "${run_oasis}" == true ]]; then
   [[ "$lreal" == "true" ]] && cp ${geo_dir_oas}/masks.nc .
   if [[ "${modelid}" == *parflow* ]]; then
     cp ${geo_dir_oas}/rmp* .
+    # ParFlow reads its land mask from clmgrid.nc, the received ET is only applied where LANDMASK > 0
+    [[ -f ${geo_dir_oas}/clmgrid.nc ]] && cp ${geo_dir_oas}/clmgrid.nc .
   fi
 
 fi # if modelid == oasis
