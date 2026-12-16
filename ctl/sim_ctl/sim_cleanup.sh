@@ -6,10 +6,12 @@ echo "###"
 echo "# Cleanup Simulation"
 echo "###"
 
-job_id=$(sched_job_id)
-job_name=$(sched_job_name)
-
 parse_config_file ${conf_file} "sim_clean_general"
+
+job_id=${simjobid:-$(sched_job_id)}
+job_name=${simjobname:-$(sched_job_name)}
+
+cd ${sim_dir} || { echo "ERROR: run directory not found: ${sim_dir}"; exit 1; }
 
 file_op_mode=${file_op_mode:-"copy"}
 
@@ -92,6 +94,9 @@ fi # clm
 
 if [[ "${modelid}" == *parflow* ]]; then
 
+  pfloutfrq=$(awk '$2 == "TimingInfo.DumpInterval" {print $3}' ${sim_dir}/coup_oas.tcl)
+  pfloutmfilt=$(awk '$2 == "NetCDF.NumStepsPerFile" {print $3}' ${sim_dir}/coup_oas.tcl)
+
   # Namelist
   file_op ${sim_dir}/coup_oas.tcl ${simout_dir}/nml/
 
@@ -117,7 +122,7 @@ if [[ "${modelid}" == *parflow* ]]; then
 
 fi # parflow
 
-file_op ${sim_dir}/${mpmd_mapping_file} ${simout_dir}/log/
+[[ -f ${sim_dir}/${mpmd_mapping_file} ]] && file_op ${sim_dir}/${mpmd_mapping_file} ${simout_dir}/log/
 
 # sim logs
 if [[ "${scheduler}" == "pbs" ]]; then
