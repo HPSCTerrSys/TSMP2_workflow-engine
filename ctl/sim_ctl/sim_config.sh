@@ -114,11 +114,16 @@ if [[ "${modelid}" == *icon* ]]; then
   else
     lrestart=${lrestart:-true}
     if [ "${icon_numrstprocs}" -eq 0 ]; then
-      icon_rstfiles=$(ls ${simrstm1_dir}/icon/*restart*${dateymd}*.nc)
+      icon_rstpattern="${simrstm1_dir}/icon/*restart*${dateymd}*.nc"
       fini_icon=restart_ATMO_DOM01.nc
     else
-      icon_rstfiles=$(ls ${simrstm1_dir}/icon/*restart*${dateymd}*.mfr)
+      icon_rstpattern="${simrstm1_dir}/icon/*restart*${dateymd}*.mfr"
       fini_icon=multifile_restart_ATMO.mfr
+    fi
+    icon_rstfiles=$(ls -d ${icon_rstpattern} 2>/dev/null || true)
+    if [[ "$lrestart" == "true" && -z "${icon_rstfiles}" ]]; then
+      echo "ERROR: ICON restart not found: ${icon_rstpattern}"
+      exit 1
     fi
   fi
 
