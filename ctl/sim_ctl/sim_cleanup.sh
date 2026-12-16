@@ -21,6 +21,10 @@ file_op() {
     fi
 }
 
+file_link() {
+    ln -fv "$@" 2>/dev/null || cp -v "$@"
+}
+
 simout_dir=${out_dir}/${caseid}${modelid}_${dateymd}
 simrst_dir=${rst_dir}/${caseid}${dateymd}
 
@@ -34,7 +38,7 @@ echo "Moving model output to simout and storing restart files"
 
 mkdir -p "${simout_dir}/log" "${simout_dir}/nml" "${simout_dir}/rst" "${simout_dir}/bin"
 
-file_op ${tsmp2_env} ${simout_dir}/bin/
+cp -v ${tsmp2_env} ${simout_dir}/bin/
 
 if [[ "${MODEL_ID}" == *-* ]]; then
   file_op ${sim_dir}/namcouple ${simout_dir}/nml/
@@ -55,8 +59,8 @@ if [[ "${modelid}" == *icon* ]]; then
 
   # Restart
   mkdir -p ${simout_dir}/rst/icon ${simrst_dir}/icon
+  file_link ${sim_dir}/${expid}_restart_ATMO_*.nc  ${simrst_dir}/icon # save twice as simout is archived
   file_op ${sim_dir}/${expid}_restart_ATMO_*.nc  ${simout_dir}/rst/icon
-  file_op ${sim_dir}/${expid}_restart_ATMO_*.nc  ${simrst_dir}/icon # save twice as simout is archived
 
   # copy binary
   file_op icon ${simout_dir}/bin/
@@ -78,8 +82,8 @@ if [[ "${modelid}" == *clm* ]]; then
 
   # Restart
   mkdir -p ${simout_dir}/rst/eclm ${simrst_dir}/eclm
+  file_link ${sim_dir}/eCLM_*.clm2.r* ${simrst_dir}/eclm # save twice as simout is archived
   file_op ${sim_dir}/eCLM_*.clm2.r* ${simout_dir}/rst/eclm
-  file_op ${sim_dir}/eCLM_*.clm2.r* ${simrst_dir}/eclm # save twice as simout is archived
 
   # Copy binary
   file_op eclm ${simout_dir}/bin/
@@ -91,23 +95,22 @@ if [[ "${modelid}" == *parflow* ]]; then
   # Namelist
   file_op ${sim_dir}/coup_oas.tcl ${simout_dir}/nml/
 
+  # Restart
+  mkdir -p ${simout_dir}/rst/parflow ${simrst_dir}/parflow
+  pflnout=$(echo "( ((${simlenhr}/${pfloutfrq}) + ${pfloutmfilt} -1) / ${pfloutmfilt})" | bc)
+  pflnlast=$(printf "%05d" $(echo "1 + (${pflnout} -1) * ${pfloutmfilt}" | bc))
+  # save twice as simout is archived
+  file_link ${sim_dir}/${EXP_ID}.out.${pflnlast}.nc ${simrst_dir}/parflow/${EXP_ID}.out.$(date -u -d "${datep1}" +%Y%m%d%H%M%S).nc # 2nd copy
+
   # Model output
   mkdir -p ${simout_dir}/out/parflow
   file_op ${sim_dir}/*.out.?????.nc ${simout_dir}/out/parflow
+  file_link ${simout_dir}/out/parflow/${EXP_ID}.out.${pflnlast}.nc ${simout_dir}/rst/parflow
 
   # Model log
   file_op ${sim_dir}/*out.kinsol.log ${simout_dir}/log/
   file_op ${sim_dir}/*out.log ${simout_dir}/log/
   file_op ${sim_dir}/*out.timing* ${simout_dir}/log/
-
-  # Restart
-  mkdir -p ${simout_dir}/rst/parflow ${simrst_dir}/parflow
-  pflnout=$(echo "( ((${simlenhr}/${pfloutfrq}) + ${pfloutmfilt} -1) / ${pfloutmfilt})" | bc)
-  pflnlast=$(printf "%05d" $(echo "1 + (${pflnout} -1) * ${pfloutmfilt}" | bc))
-#  cp -v $(ls -1 ${sim_dir}/*.out.?????.nc | tail -1) ${simout_dir}/rst/parflow
-  # save twice as simout is archived
-  file_op ${sim_dir}/${EXP_ID}.out.${pflnlast}.nc ${simout_dir}/rst/parflow
-  file_op ${sim_dir}/${EXP_ID}.out.${pflnlast}.nc ${simrst_dir}/parflow/${EXP_ID}.out.$(date -u -d "${datep1}" +%Y%m%d%H%M%S).nc # 2nd copy
 
   # Copy binary
   file_op parflow ${simout_dir}/bin/
