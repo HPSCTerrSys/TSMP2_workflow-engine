@@ -48,6 +48,13 @@ tclsh coup_oas.tcl
 
 fi # parflow
 
+# provenance: runtime settings and loaded modules at model start
+{ echo "# environment at model start, $(date '+%Y-%m-%dT%H:%M:%S'), job ${SLURM_JOB_ID:-n/a}"
+  env | grep -E '^(OMP_|MKL_NUM_THREADS|MKL_THREADING_LAYER|NVCOMPILER_|UCX_|PSP_|CUDA_VISIBLE_DEVICES|HDF5_USE_FILE_LOCKING|SLURM_(CPUS_PER_TASK|DISTRIBUTION|HINT|CPU_BIND))' | sort
+  echo "# modules"
+  module -t list 2>&1 || echo "(module command not available)"
+} > wfe/run_env.log
+
 # Run model
 TIME_START=$(date +%s)
 echo ">>> ${modelid} started at $(date +%H:%M:%S)"

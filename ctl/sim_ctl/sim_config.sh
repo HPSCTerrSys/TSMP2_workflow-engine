@@ -23,6 +23,19 @@ if [ -e "${sim_dir}" ]; then
 fi
 mkdir -p $sim_dir
 
+# provenance: conf-files, WFE version and uncommitted changes
+mkdir -p ${sim_dir}/wfe
+cp ${ctl_dir}/${MASTER_CONF##*/} ${conf_file} ${sim_dir}/wfe/
+{ echo "wfe_commit:  $(git -C ${ctl_dir} rev-parse HEAD 2>/dev/null || echo unknown)"
+  echo "wfe_branch:  $(git -C ${ctl_dir} rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)"
+  echo "tsmp2_install_dir: ${tsmp2_install_dir}"
+  echo "uncommitted changes in ctl/ at job start:"
+  git -C ${ctl_dir} status --short --untracked-files=no -- . 2>/dev/null || echo "  (git not available)"
+  echo "submodules:"
+  git -C ${ctl_dir}/.. submodule status 2>/dev/null || echo "  (git not available)"
+} > ${sim_dir}/wfe/wfe_version.log
+git -C ${ctl_dir} diff HEAD -- . > ${sim_dir}/wfe/wfe_diff.patch 2>/dev/null
+
 # MPMD program-rank mapping file and run command for the coupled run (format depend on scheduler)
 if [[ "${scheduler}" == "pbs" || "${scheduler}" == "local" ]]; then
    # Open MPI app-context file, ranks assigned per-line count (used with 'mpiexec --app')

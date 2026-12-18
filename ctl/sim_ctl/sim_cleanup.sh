@@ -122,6 +122,12 @@ if [[ "${modelid}" == *parflow* ]]; then
 
 fi # parflow
 
+# provenance
+if [ -d ${sim_dir}/wfe ]; then
+  mkdir -p ${simout_dir}/wfe
+  file_op ${sim_dir}/wfe/* ${simout_dir}/wfe/
+fi
+
 [[ -f ${sim_dir}/${mpmd_mapping_file} ]] && file_op ${sim_dir}/${mpmd_mapping_file} ${simout_dir}/log/
 
 # sim logs
