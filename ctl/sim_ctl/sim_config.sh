@@ -174,7 +174,7 @@ if [[ "${modelid}" == *icon* ]]; then
   ln -sf ${geo_dir_icon}/${fname_iconkinne}_sw_b14_fin_${icon_kinne_bgyear}.nc bc_aeropt_kinne_sw_b14_fin.nc
   ln -sf ${geo_dir_icon}/${fname_iconsplumes} MACv2.0-SP_v1.nc
   ln -sf ${geo_dir_icon}/${fname_iconsolar} bc_solar_irradiance_sw_b14.nc
-  for yr in $(seq $(date -u -d "${startdate} -1 month" +%Y) $(date -u -d "${datep1}" +%Y)); do
+  for yr in $(seq $(date -u -d "${startdate} -1 month" +%Y) $(date -u -d "${datep1} +1 month" +%Y)); do
     ln -sf ${icon_rad_dir}/${fname_iconvolc}_${yr}.nc bc_aeropt_cmip6_volc_lw_b16_sw_b14_${yr}.nc
     ln -sf ${icon_rad_dir}/${fname_iconvolc}_${yr}.nc bc_aeropt_volc_lw_b16_sw_b14_${yr}.nc
     ln -sf ${icon_rad_dir}/${fname_iconozone}_${yr}.nc bc_ozone_${yr}.nc
