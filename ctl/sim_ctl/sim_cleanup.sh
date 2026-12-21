@@ -79,6 +79,7 @@ if [[ "${modelid}" == *icon* ]]; then
   # Namelist
   file_op ${sim_dir}/NAMELIST_icon ${simout_dir}/nml/
   file_op ${sim_dir}/icon_master.namelist ${simout_dir}/nml/
+  file_op ${sim_dir}/NAMELIST_ICON_output_atm ${simout_dir}/nml/
 
   # Model output
   mkdir -p ${simout_dir}/out/icon
@@ -87,6 +88,7 @@ if [[ "${modelid}" == *icon* ]]; then
   # Model log
   file_op ${sim_dir}/nml.atmo.log ${simout_dir}/log/
   file_op ${sim_dir}/*.dat ${simout_dir}/log/
+  file_op ${sim_dir}/finish.status ${simout_dir}/log/
 
   # Restart
   mkdir -p ${simout_dir}/rst/icon ${simrst_dir}/icon
