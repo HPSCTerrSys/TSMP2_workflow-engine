@@ -27,6 +27,35 @@ file_link() {
     ln -fv "$@" 2>/dev/null || cp -v "$@"
 }
 
+save_joblog() {
+    # move sim logs
+    if [[ "${scheduler}" == "pbs" ]]; then
+      mv ${log_dir}/${job_name}.{e,o}${job_id} $1/${job_name}_${job_id}.out
+    else
+      mv ${log_dir}/${job_name}_${job_id}.{err,out} $1/.
+    fi
+    # job info
+    case "${scheduler}" in
+      slurm) echo $(scontrol show job ${job_id}) > $1/job_info.log ;;
+      pbs)   qstat -f ${job_id} > $1/job_info.log 2>&1 ;;
+      local) echo "local job ${job_name} (id ${job_id}) ran on $(hostname) at $(date)" > $1/job_info.log ;;
+      *)     echo $(scontrol show job ${job_id}) > $1/job_info.log ;;
+    esac
+}
+
+# failed run: keep the run directory as <sim_dir>_failed_<jobid>, no output and no restart stored
+run_status=${run_status:-0}
+if [[ "${modelid}" == *icon* ]] && ! grep -qsE "OK|RESTART" ${sim_dir}/finish.status; then
+  echo "ERROR: ICON did not finish cleanly, finish.status: $(cat ${sim_dir}/finish.status 2>/dev/null || echo missing)"
+  [[ ${run_status} -eq 0 ]] && run_status=1
+fi
+if [[ ${run_status} -ne 0 ]]; then
+  save_joblog ${sim_dir}
+  mv ${sim_dir} ${sim_dir}_failed_${job_id}
+  echo "ERROR: run directory kept as ${sim_dir}_failed_${job_id}"
+  exit ${run_status}
+fi
+
 simout_dir=${out_dir}/${caseid}${modelid}_${dateymd}
 simrst_dir=${rst_dir}/${caseid}${dateymd}
 
@@ -130,20 +159,8 @@ fi
 
 [[ -f ${sim_dir}/${mpmd_mapping_file} ]] && file_op ${sim_dir}/${mpmd_mapping_file} ${simout_dir}/log/
 
-# sim logs
-if [[ "${scheduler}" == "pbs" ]]; then
-  mv ${log_dir}/${job_name}.{e,o}${job_id} ${simout_dir}/log/${job_name}_${job_id}.out
-else
-  mv ${log_dir}/${job_name}_${job_id}.{err,out} ${simout_dir}/log/.
-fi
-
-# job info
-case "${scheduler}" in
-  slurm) echo $(scontrol show job ${job_id}) > ${simout_dir}/log/job_info.log ;;
-  pbs)   qstat -f ${job_id} > ${simout_dir}/log/job_info.log 2>&1 ;;
-  local) echo "local job ${job_name} (id ${job_id}) ran on $(hostname) at $(date)" > ${simout_dir}/log/job_info.log ;;
-  *)     echo $(scontrol show job ${job_id}) > ${simout_dir}/log/job_info.log ;;
-esac
+# sim logs and job info
+save_joblog ${simout_dir}/log
 
 # remove run directory
 rm -rf ${sim_dir:?}
