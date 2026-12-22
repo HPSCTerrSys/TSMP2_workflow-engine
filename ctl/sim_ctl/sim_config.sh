@@ -23,6 +23,19 @@ if [ -e "${sim_dir}" ]; then
 fi
 mkdir -p $sim_dir
 
+# provenance: conf-files, WFE version and uncommitted changes
+mkdir -p ${sim_dir}/wfe
+cp ${ctl_dir}/${MASTER_CONF##*/} ${conf_file} ${sim_dir}/wfe/
+{ echo "wfe_commit:  $(git -C ${ctl_dir} rev-parse HEAD 2>/dev/null || echo unknown)"
+  echo "wfe_branch:  $(git -C ${ctl_dir} rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)"
+  echo "tsmp2_install_dir: ${tsmp2_install_dir}"
+  echo "uncommitted changes in ctl/ at job start:"
+  git -C ${ctl_dir} status --short --untracked-files=no -- . 2>/dev/null || echo "  (git not available)"
+  echo "submodules:"
+  git -C ${ctl_dir}/.. submodule status 2>/dev/null || echo "  (git not available)"
+} > ${sim_dir}/wfe/wfe_version.log
+git -C ${ctl_dir} diff HEAD -- . > ${sim_dir}/wfe/wfe_diff.patch 2>/dev/null
+
 # MPMD program-rank mapping file and run command for the coupled run (format depend on scheduler)
 if [[ "${scheduler}" == "pbs" || "${scheduler}" == "local" ]]; then
    # Open MPI app-context file, ranks assigned per-line count (used with 'mpiexec --app')
@@ -95,6 +108,7 @@ if [[ "${modelid}" == *icon* ]]; then
   icon_kinne_bgyear=${icon_kinne_bgyear:-1850}
   icon_mapfile_lbc=${icon_mapfile_lbc:-dict.latbc}
   fname_iconnml=${fname_iconnml:-NAMELIST_icon}
+  icon_nml_dir=${icon_nml_dir:-${nml_dir}/icon}
   icon_initmode=${icon_initmode:-7}
   fname_dwdFG=${fname_dwdFG:-dwdFG_R13B05_DOM01.nc}
   fname_ifs2icon=${fname_ifs2icon:-ifs2icon_R13B05_DOM01.nc}
@@ -128,11 +142,11 @@ if [[ "${modelid}" == *icon* ]]; then
   fi
 
 # copy namelist
-  cp ${nml_dir}/icon/${fname_iconnml} NAMELIST_icon
-  cp ${nml_dir}/icon/icon_master.namelist icon_master.namelist
-  [[ "$lreal" == "true" ]] && cp ${nml_dir}/icon/map_file.ic map_file.ic
-  [[ "$lreal" == "true" ]] && cp ${nml_dir}/icon/${icon_mapfile_lbc} ${icon_mapfile_lbc}
-  [[ "$lreal" == "true" ]] && cp ${nml_dir}/icon/map_file.fc map_file.fc
+  cp ${icon_nml_dir}/${fname_iconnml} NAMELIST_icon
+  cp ${icon_nml_dir}/icon_master.namelist icon_master.namelist
+  [[ "$lreal" == "true" ]] && cp ${icon_nml_dir}/map_file.ic map_file.ic
+  [[ "$lreal" == "true" ]] && cp ${icon_nml_dir}/${icon_mapfile_lbc} ${icon_mapfile_lbc}
+  [[ "$lreal" == "true" && -f ${icon_nml_dir}/map_file.fc ]] && cp ${icon_nml_dir}/map_file.fc map_file.fc
 
 # ICON NML
   sed -i "s/__simstart__/$(date -u -d "${inidate}" +%Y-%m-%dT%H:%M:%SZ)/" icon_master.namelist
@@ -173,7 +187,7 @@ if [[ "${modelid}" == *icon* ]]; then
   ln -sf ${geo_dir_icon}/${fname_iconkinne}_sw_b14_fin_${icon_kinne_bgyear}.nc bc_aeropt_kinne_sw_b14_fin.nc
   ln -sf ${geo_dir_icon}/${fname_iconsplumes} MACv2.0-SP_v1.nc
   ln -sf ${geo_dir_icon}/${fname_iconsolar} bc_solar_irradiance_sw_b14.nc
-  for yr in $(seq $(date -u -d "${startdate} -1 month" +%Y) $(date -u -d "${datep1}" +%Y)); do
+  for yr in $(seq $(date -u -d "${startdate} -1 month" +%Y) $(date -u -d "${datep1} +1 month" +%Y)); do
     ln -sf ${icon_rad_dir}/${fname_iconvolc}_${yr}.nc bc_aeropt_cmip6_volc_lw_b16_sw_b14_${yr}.nc
     ln -sf ${icon_rad_dir}/${fname_iconvolc}_${yr}.nc bc_aeropt_volc_lw_b16_sw_b14_${yr}.nc
     ln -sf ${icon_rad_dir}/${fname_iconozone}_${yr}.nc bc_ozone_${yr}.nc

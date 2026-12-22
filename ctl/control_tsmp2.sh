@@ -139,8 +139,8 @@ jobname_pos=${jobname_pos:-"${expid}_${caseid}pos_${dateymd}"}
 jobname_vis=${jobname_vis:-"${expid}_${caseid}vis_${dateymd}"}
 
 # set run path
-sim_dir=${sim_dir:-$(realpath ${ctl_dir}/../run/sim_${caseid}${modelid}_${dateymd}/)}
-pre_dir=${pre_dir:-$(realpath ${ctl_dir}/../run/pre_${caseid}${modelid}_${dateymd}/)}
+sim_dir=$(realpath -m ${sim_dir:-${ctl_dir}/../run/sim_${caseid}${modelid}_${dateymd}})
+pre_dir=$(realpath -m ${pre_dir:-${ctl_dir}/../run/pre_${caseid}${modelid}_${dateymd}})
 
 echo "==="
 echo "Date: $dateshort"
